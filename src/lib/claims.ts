@@ -89,6 +89,24 @@ export function claimTeam(uid: string, entryId: number): Promise<void> {
   return batch.commit()
 }
 
+/**
+ * Starts the team-name check for a team linked by typing its id, before claims existed: creates
+ * the missing claim, unconfirmed, with a code. Rule: `claims/{entryId}` create by the signed-in
+ * manager whose `managers/{uid}.fplEntryId` already names the team; fails if anyone holds it.
+ */
+export function claimLinkedTeam(uid: string, entryId: number): Promise<void> {
+  return setDoc(claimRef(entryId), {
+    entryId,
+    uid,
+    claimedAt: new Date().toISOString(),
+    verified: false,
+    verifyCode: newTeamCode(),
+    verifiedBy: null,
+    verifiedAt: null,
+    nameChangeBlocked: false,
+  })
+}
+
 /** A code for a claim made before the team-name check existed. Rule: claimant, unconfirmed. */
 export function giveTeamCode(entryId: number): Promise<void> {
   return updateDoc(claimRef(entryId), { verifyCode: newTeamCode() })

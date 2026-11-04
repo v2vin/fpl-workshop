@@ -11,6 +11,7 @@ import TeamPicker from '../components/TeamPicker'
 import VerifyTeam from '../components/VerifyTeam'
 import { useAuth } from '../lib/auth'
 import { releaseTeam, type Claim } from '../lib/claims'
+import { WORKSHOP_NAME } from '../lib/config'
 import { formatMonth } from '../lib/format'
 import type { Entry } from '../lib/entries'
 import { setHideName, type Manager } from '../lib/managers'
@@ -71,8 +72,21 @@ function Account({
             ) : (
               <Badge>Not confirmed yet</Badge>
             ))}
-          {mine && !mine.verified && (
-            <VerifyTeam claim={mine} teamName={entry?.teamName ?? ''} allowLater={false} inline />
+          {id !== null && claims && !mine?.verified && (
+            <VerifyTeam
+              uid={uid}
+              entryId={id}
+              claim={claim}
+              teamName={entry?.teamName ?? ''}
+              allowLater={false}
+              inline
+            />
+          )}
+          {claim && !mine && (
+            <p className="mt-2 text-xs text-pine-800">
+              Someone else has also picked this team in the app. Tell {WORKSHOP_NAME} so they can
+              sort it out.
+            </p>
           )}
         </dd>
         {id !== null && !mine?.verified && claims && (

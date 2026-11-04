@@ -97,10 +97,13 @@ export default function Layout() {
   const standings = useStandings()
   const entryId = manager?.fplEntryId ?? null
   const myClaim = entryId !== null ? claims?.get(entryId) : undefined
+  // A team linked before claims existed has no claim yet; it still needs checking.
   const toVerify =
-    user !== null && myClaim?.uid === user.uid && !myClaim.verified && pathname !== '/cabinet'
-      ? myClaim
-      : undefined
+    user !== null &&
+    entryId !== null &&
+    claims !== undefined &&
+    (!myClaim || (myClaim.uid === user.uid && !myClaim.verified)) &&
+    pathname !== '/cabinet'
   const myTeamName = standings?.rows.find((r) => r.entryId === entryId)?.teamName ?? ''
 
   return (
@@ -141,7 +144,9 @@ export default function Layout() {
       <main className="mx-auto w-full max-w-md flex-1 px-4 pt-6 pb-28">
         <InstallHint />
         {needsTeam && user && <TeamPicker uid={user.uid} />}
-        {toVerify && <VerifyTeam claim={toVerify} teamName={myTeamName} />}
+        {toVerify && user && entryId !== null && (
+          <VerifyTeam uid={user.uid} entryId={entryId} claim={myClaim} teamName={myTeamName} />
+        )}
         <Outlet />
       </main>
 

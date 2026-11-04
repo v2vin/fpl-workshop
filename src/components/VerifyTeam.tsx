@@ -1,23 +1,28 @@
 import { useState } from 'react'
 import Notice from './Notice'
-import { giveTeamCode, type Claim } from '../lib/claims'
+import { claimLinkedTeam, giveTeamCode, type Claim } from '../lib/claims'
 import { WORKSHOP_NAME } from '../lib/config'
 import { TEAM_NAME_MAX, suggestedTeamName, teamTag } from '../lib/teamCode'
 
 const LATER_KEY = 'fplw-verify-later'
 
 /**
- * Asks a manager whose claim is not confirmed yet to prove the team is theirs (rule 4.2): put
- * their code in the team's FPL name. scripts/verify-teams.mjs spots it and confirms the claim.
- * A card at the top of the page, or `inline` inside the Cabinet's account section.
+ * Asks a manager whose team is not confirmed yet to prove it is theirs (rule 4.2): put their code
+ * in the team's FPL name. scripts/verify-teams.mjs spots it and confirms the claim. Also covers a
+ * team linked by typing its id before claims existed (`claim` undefined): its code comes with a
+ * new claim. A card at the top of the page, or `inline` inside the Cabinet's account section.
  */
 export default function VerifyTeam({
+  uid,
+  entryId,
   claim,
   teamName,
   allowLater = true,
   inline = false,
 }: {
-  claim: Claim
+  uid: string
+  entryId: number
+  claim: Claim | undefined
   teamName: string
   allowLater?: boolean
   inline?: boolean
@@ -33,7 +38,10 @@ export default function VerifyTeam({
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  if (claim.verified || (later && allowLater && !inline)) return null
+  // Someone else's claim on this team is for the owner to sort out; the Cabinet says so.
+  if (claim?.verified || (claim && claim.uid !== uid) || (later && allowLater && !inline)) {
+    return null
+  }
 
   const box = inline ? 'mt-3 rounded-lg border border-pine-200 bg-pine-50 p-3' : 'card mb-5 p-4'
 
@@ -52,13 +60,15 @@ export default function VerifyTeam({
     </button>
   )
 
-  if (!claim.verifyCode) {
+  if (!claim?.verifyCode) {
+    // An old-style link gets its claim and code together; a code-less claim just gets a code.
+    const getCode = claim ? () => giveTeamCode(entryId) : () => claimLinkedTeam(uid, entryId)
     return (
       <div className={box}>
         <p className="eyebrow">Prove it’s your team</p>
         <p className="mt-2 text-sm text-stone-600">
-          Get a short code to add to your FPL team name. The app spots it and confirms you on its
-          own.
+          {claim ? '' : 'Your team was linked before the app checked team names. '}Get a short code
+          to add to your FPL team name. The app spots it and confirms you on its own.
         </p>
         {error && <p className="mt-2 text-sm text-pine-800">{error}</p>}
         <button
@@ -67,7 +77,7 @@ export default function VerifyTeam({
           onClick={() => {
             setBusy(true)
             setError(null)
-            giveTeamCode(claim.entryId)
+            getCode()
               .catch((err: unknown) => {
                 console.error(err)
                 setError('That did not work. Try again.')

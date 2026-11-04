@@ -202,6 +202,24 @@ describe('claims (rules 1.4 and 4.2)', () => {
     await assertFails(updateDoc(ref, { verifyCode: '111' }))
     await assertSucceeds(unclaim(db(OWNER), OTHER, OTHER_TEAM))
   })
+  it('a manager linked before claims existed can start the check for that team only', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await updateDoc(doc(ctx.firestore(), 'managers', WINNER), { fplEntryId: TEAM })
+    })
+    const fresh = {
+      uid: WINNER,
+      claimedAt: '2026-11-04T10:00:00.000Z',
+      verified: false,
+      verifyCode: '612',
+      verifiedBy: null,
+      verifiedAt: null,
+      nameChangeBlocked: false,
+    }
+    await assertFails(setDoc(doc(db(WINNER), 'claims', String(TEAM)), { ...fresh, verified: true }))
+    await assertFails(setDoc(doc(db(WINNER), 'claims', '777'), fresh))
+    await assertFails(setDoc(doc(db(OTHER), 'claims', String(TEAM)), { ...fresh, uid: OTHER }))
+    await assertSucceeds(setDoc(doc(db(WINNER), 'claims', String(TEAM)), fresh))
+  })
   it('the owner can adopt a link made before claims existed', async () => {
     await env.withSecurityRulesDisabled(async (ctx) => {
       await updateDoc(doc(ctx.firestore(), 'managers', WINNER), { fplEntryId: TEAM })
