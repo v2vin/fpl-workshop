@@ -4,7 +4,10 @@ name: Team check
 
 on:
   schedule:
-    - cron: '*/10 * * * *' # every ten minutes; GitHub may start scheduled runs a little late
+    # Every 15 minutes, off the top of the hour, which GitHub names as its busiest time. GitHub
+    # still starts scheduled runs late or skips them under load: from 15 October to 4 November
+    # 2026 the old ten-minute schedule actually ran a median of about four hours apart.
+    - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
 
 permissions:

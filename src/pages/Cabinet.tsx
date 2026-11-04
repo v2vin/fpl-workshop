@@ -71,6 +71,9 @@ function Account({
             ) : (
               <Badge>Not confirmed yet</Badge>
             ))}
+          {mine && !mine.verified && (
+            <VerifyTeam claim={mine} teamName={entry?.teamName ?? ''} allowLater={false} inline />
+          )}
         </dd>
         {id !== null && !mine?.verified && claims && (
           <button
@@ -109,8 +112,6 @@ export default function Cabinet() {
   const { gifts } = useGifts()
   const claims = useClaims(user !== null)
   const entries = useEntries()
-  const myEntry = manager?.fplEntryId ?? null
-  const myClaim = myEntry !== null ? claims?.get(myEntry) : undefined
 
   const mine = user ? gifts.filter((g) => g.wonBy === user.uid) : []
   const wall = gifts
@@ -163,13 +164,6 @@ export default function Cabinet() {
   return (
     <Page title="Your shelf." intro="The points fade. The pine stays.">
       {manager?.fplEntryId === null && <TeamPicker uid={user.uid} allowLater={false} />}
-      {myClaim?.uid === user.uid && !myClaim.verified && (
-        <VerifyTeam
-          claim={myClaim}
-          teamName={entries?.get(myClaim.entryId)?.teamName ?? ''}
-          allowLater={false}
-        />
-      )}
       {mine.length === 0 ? (
         <div className="card px-4 py-10 text-center">
           <Icon name="cabinet" className="mx-auto mb-5 h-10 w-10 text-pine-600" />

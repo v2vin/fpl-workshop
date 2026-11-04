@@ -9,15 +9,18 @@ const LATER_KEY = 'fplw-verify-later'
 /**
  * Asks a manager whose claim is not confirmed yet to prove the team is theirs (rule 4.2): put
  * their code in the team's FPL name. scripts/verify-teams.mjs spots it and confirms the claim.
+ * A card at the top of the page, or `inline` inside the Cabinet's account section.
  */
 export default function VerifyTeam({
   claim,
   teamName,
   allowLater = true,
+  inline = false,
 }: {
   claim: Claim
   teamName: string
   allowLater?: boolean
+  inline?: boolean
 }) {
   const [later, setLater] = useState(() => {
     try {
@@ -30,7 +33,9 @@ export default function VerifyTeam({
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  if (claim.verified || (later && allowLater)) return null
+  if (claim.verified || (later && allowLater && !inline)) return null
+
+  const box = inline ? 'mt-3 rounded-lg border border-pine-200 bg-pine-50 p-3' : 'card mb-5 p-4'
 
   function dismiss() {
     try {
@@ -41,7 +46,7 @@ export default function VerifyTeam({
     setLater(true)
   }
 
-  const laterButton = allowLater && (
+  const laterButton = allowLater && !inline && (
     <button type="button" onClick={dismiss} className="btn btn-text mt-1 w-full">
       Later
     </button>
@@ -49,10 +54,11 @@ export default function VerifyTeam({
 
   if (!claim.verifyCode) {
     return (
-      <section className="card mb-5 p-4">
+      <div className={box}>
         <p className="eyebrow">Prove it’s your team</p>
         <p className="mt-2 text-sm text-stone-600">
-          Get a short code to add to your FPL team name. The app confirms you as soon as it sees it.
+          Get a short code to add to your FPL team name. The app spots it and confirms you on its
+          own.
         </p>
         {error && <p className="mt-2 text-sm text-pine-800">{error}</p>}
         <button
@@ -73,7 +79,7 @@ export default function VerifyTeam({
           {busy ? 'Getting your code…' : 'Get my code'}
         </button>
         {laterButton}
-      </section>
+      </div>
     )
   }
 
@@ -91,13 +97,17 @@ export default function VerifyTeam({
   }
 
   return (
-    <section className="card mb-5 p-4">
+    <div className={box}>
       <p className="eyebrow">Prove it’s your team</p>
-      <h2 className="display mt-2 text-xl">Add {tag} to your team name</h2>
+      <h2 className={`display mt-2 ${inline ? 'text-base' : 'text-xl'}`}>
+        Add {tag} to your team name
+      </h2>
       <p className="mt-1 text-sm text-stone-600">
         In the FPL app or on the FPL site, rename your team to:
       </p>
-      <div className="mt-3 flex items-center gap-2 rounded-lg border border-pine-300 bg-pine-50 py-2 pr-2 pl-3">
+      <div
+        className={`mt-3 flex items-center gap-2 rounded-lg border border-pine-300 py-2 pr-2 pl-3 ${inline ? 'bg-white' : 'bg-pine-50'}`}
+      >
         <code className="min-w-0 flex-1 truncate font-mono text-base font-bold select-all">
           {suggestion}
         </code>
@@ -112,8 +122,8 @@ export default function VerifyTeam({
         </p>
       )}
       <p className="mt-3 text-sm text-stone-600">
-        The app checks about every 10 minutes and confirms you on its own. Once you’re confirmed,
-        change the name back.
+        The app checks a few times a day and confirms you on its own, so keep the new name until
+        this says Confirmed. Then change it back.
       </p>
       {claim.nameChangeBlocked ? (
         <Notice>
@@ -127,6 +137,6 @@ export default function VerifyTeam({
         </p>
       )}
       {laterButton}
-    </section>
+    </div>
   )
 }

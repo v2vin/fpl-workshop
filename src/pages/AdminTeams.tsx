@@ -88,6 +88,16 @@ function TeamCard({
                 </span>
               )}
             </p>
+            {!claim.verified && (
+              <a
+                href={`https://fantasy.premierleague.com/entry/${id}/history`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-1 inline-block text-xs text-pitch-700 underline underline-offset-2"
+              >
+                See the team name on FPL ↗
+              </a>
+            )}
             <label className="mt-2 flex items-center gap-2">
               <input
                 type="checkbox"

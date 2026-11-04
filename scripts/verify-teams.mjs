@@ -2,7 +2,7 @@
 // Confirms team claims by team name (rule 4.2). A manager who picks a team in the app gets a code
 // and adds "-FPL-<code>" to the team's name on the FPL site, which only the account owner can do.
 // This looks up every unconfirmed claim's team and confirms the ones whose name carries the code.
-// Run by .github/workflows/verify-teams.yml every ten minutes.
+// Run by .github/workflows/verify-teams.yml, which GitHub starts a few times a day.
 //
 //   GOOGLE_APPLICATION_CREDENTIALS=key.json node scripts/verify-teams.mjs
 //   node scripts/verify-teams.mjs --emulator   # against the local emulator (npm run dev running)
