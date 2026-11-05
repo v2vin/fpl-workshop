@@ -22,7 +22,15 @@ export const SITE_URL = 'https://fpl-workshop.web.app'
 export const LEAGUE_TIME_ZONE = 'Africa/Blantyre'
 
 /** "YYYY-MM" of the first month with a prize. Earlier months are shown but win nothing. */
-export const FIRST_PRIZE_MONTH = '2026-10'
+export const FIRST_PRIZE_MONTH = '2026-08'
+
+/**
+ * Months whose prizes were added after the season began (rule 1.5). The league only opened on
+ * 21 August, so instead of "joined before the month began" (rule 1.1), anyone in the league on
+ * BACKDATED_CUTOFF is eligible for these.
+ */
+export const BACKDATED_PRIZE_MONTHS: readonly string[] = ['2026-08', '2026-09']
+export const BACKDATED_CUTOFF = '2026-09-30'
 
 /** Last day a new entry is accepted (rule 1.3). Anyone joining later is never eligible. */
 export const ENTRIES_CLOSE = '2026-10-22'

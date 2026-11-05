@@ -33,6 +33,18 @@ function defaultMonth(): string {
   return previous < FIRST_PRIZE_MONTH ? FIRST_PRIZE_MONTH : previous
 }
 
+/** Every prize month from the first up to last month, oldest first: the months that can be drawn. */
+function pastPrizeMonths(): string[] {
+  const months: string[] = []
+  const d = new Date(`${FIRST_PRIZE_MONTH}-01T12:00:00Z`)
+  const last = defaultMonth()
+  while (d.toISOString().slice(0, 7) <= last) {
+    months.push(d.toISOString().slice(0, 7))
+    d.setUTCMonth(d.getUTCMonth() + 1)
+  }
+  return months
+}
+
 /** "A, B and C" */
 function list(names: string[]): string {
   return names.length < 2
@@ -72,6 +84,9 @@ export default function IssueCode({ gifts }: { gifts: Gift[] }) {
   const result = valid && summary ? resolveMonth(month, summary, entries) : null
   const decision = result?.decision
   const existing = codes?.find((c) => c.month === month && c.returnedAt === null)
+  const toDraw = pastPrizeMonths().filter(
+    (m) => !codes?.some((c) => c.month === m && c.returnedAt === null),
+  )
   const rowOf = (id: number) => result?.rows.find((r) => r.entryId === id)
   const nameOf = (id: number) => rowOf(id)?.playerName ?? `team ${id}`
   const managerOf = (id: number) => {
@@ -172,6 +187,21 @@ export default function IssueCode({ gifts }: { gifts: Gift[] }) {
           onChange={(e) => setMonth(e.target.value)}
           className="input"
         />
+        {codes && toDraw.length > 0 && (
+          <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-stone-600">
+            Still to draw:
+            {toDraw.map((m) => (
+              <button
+                key={m}
+                type="button"
+                onClick={() => setMonth(m)}
+                className={`rounded-full border px-2.5 py-1 font-semibold ${m === month ? 'border-pitch-700 bg-pitch-700 text-white' : 'border-pine-300 bg-white text-pitch-700'}`}
+              >
+                {formatMonth(m)}
+              </button>
+            ))}
+          </div>
+        )}
 
         {valid && summary === undefined && isPrizeMonth(month) && (
           <p className="mt-3 text-sm text-stone-600">Loading the month…</p>

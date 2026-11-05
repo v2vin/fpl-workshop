@@ -7,8 +7,9 @@ export const RULES_DATE: string = '2026-10-15'
 /**
  * Last change to the wording; the same as RULES_DATE until the rules are amended (rule 6.2).
  * 2026-10-16: rule 4.2 drops video calls; proof is the app's team-name code or a screenshot.
+ * 2026-11-05: rule 1.5 adds prizes for August and September 2026.
  */
-export const RULES_UPDATED: string = '2026-10-16'
+export const RULES_UPDATED: string = '2026-11-05'
 
 export interface RuleSection {
   title: string
@@ -23,6 +24,7 @@ export const RULES: RuleSection[] = [
       'For October 2026, only managers who joined on or before 30 September 2026 are eligible. Anyone joining between 1 and 22 October 2026 becomes eligible from November.',
       'The league closes to new entries on Thursday 22 October 2026. No late entries.',
       'One manager, one team. Duplicate, shared or multi-account entries forfeit eligibility for the whole season.',
+      'August and September 2026 also have a prize each. Only managers who were in the league on 30 September 2026 are eligible for them; anyone who joined in October is not.',
     ],
   },
   {
@@ -72,4 +74,13 @@ export const RULES: RuleSection[] = [
       'FPL Workshop’s decision on any dispute is final.',
     ],
   },
+]
+
+/** "How the app applies them": shown under the rules on /rules and in the PDF. */
+export const APP_NOTES: string[] = [
+  'A month’s points are the ones in FPL’s own monthly league table: gameweek scores after transfer costs, except that FPL leaves hits for the month’s first gameweek alone.',
+  'Dates and deadlines are read in Malawi time.',
+  'A month is settled once FPL marks its last gameweek as processed. Until then the table shows who is leading, not who has won.',
+  'The app records every draw: when it happened, the gifts still available, and the one drawn.',
+  'Pick your own team in the app, then prove it’s yours by adding the code the app gives you to your FPL team name for a little while (for example Soya Pieces-FPL-433). The app confirms it on its own; a screenshot from your logged-in FPL account works too.',
 ]

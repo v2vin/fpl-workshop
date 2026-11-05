@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 import { WORKSHOP_NAME } from '../lib/config'
-import { RULES, RULES_DATE, RULES_UPDATED } from '../data/rules'
+import { APP_NOTES, RULES, RULES_DATE, RULES_UPDATED } from '../data/rules'
 import { formatDate } from '../lib/format'
 
 export default function Rules() {
@@ -50,23 +50,9 @@ export default function Rules() {
       <section className="notice">
         <h2 className="display text-base">How the app applies them</h2>
         <ul className="mt-2 list-disc space-y-1.5 pl-4 text-[13px] leading-relaxed">
-          <li>
-            A month’s points are the ones in FPL’s own monthly league table: gameweek scores after
-            transfer costs, except that FPL leaves hits for the month’s first gameweek alone.
-          </li>
-          <li>Dates and deadlines are read in Malawi time.</li>
-          <li>
-            A month is settled once FPL marks its last gameweek as processed. Until then the table
-            shows who is leading, not who has won.
-          </li>
-          <li>
-            The app records every draw: when it happened, the gifts still available, and the one
-            drawn.
-          </li>
-          <li>
-            Pick your own team in the app, then prove it’s yours by adding the code the app gives
-            you to your FPL team name for a little while. The app confirms it on its own.
-          </li>
+          {APP_NOTES.map((note) => (
+            <li key={note}>{note}</li>
+          ))}
         </ul>
       </section>
 

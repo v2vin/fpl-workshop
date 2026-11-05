@@ -34,9 +34,17 @@ describe('leagueDate', () => {
   })
 })
 
-describe('eligibility (rules 1.1–1.4, 5.1, 5.2)', () => {
-  it('has no prize before October 2026', () => {
-    expect(ineligibility(entry(1), '2026-09')).toBe('no-prize')
+describe('eligibility (rules 1.1–1.5, 5.1, 5.2)', () => {
+  it('has no prize before August 2026', () => {
+    expect(ineligibility(entry(1), '2026-07')).toBe('no-prize')
+  })
+  it('lets anyone in the league on 30 September win August and September (rule 1.5)', () => {
+    expect(ineligibility(entry(1), '2026-08')).toBeNull()
+    expect(ineligibility(entry(1), '2026-09')).toBeNull()
+    expect(ineligibility(entry(1, { joinedOn: '2026-09-20' }), '2026-08')).toBeNull()
+    expect(ineligibility(entry(1, { joinedOn: '2026-10-16' }), '2026-08')).toBe('joined-in-month')
+    expect(ineligibility(entry(1, { joinedOn: '2026-10-16' }), '2026-09')).toBe('joined-in-month')
+    expect(ineligibility(entry(1, { joinedOn: '2026-10-16' }), '2026-11')).toBeNull()
   })
   it('counts teams from before tracking, and unregistered teams, as eligible', () => {
     expect(ineligibility(entry(1), '2026-10')).toBeNull()
@@ -113,7 +121,7 @@ describe('monthly winner (rules 2.1–2.3)', () => {
     expect(r.decision).toEqual({ by: 'lot', tied: [1, 2] })
   })
   it('has no winner when nobody is eligible', () => {
-    const r = resolveMonth('2026-09', month([[1, [80, 30]]]), undefined)
+    const r = resolveMonth('2026-07', month([[1, [80, 30]]]), undefined)
     expect(r.decision).toEqual({ by: 'none' })
   })
   it('is provisional until FPL has processed the month', () => {

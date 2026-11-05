@@ -1,7 +1,14 @@
 // The prize rules (src/data/rules.ts) as pure functions: who is eligible for a month, who wins it,
 // and how long a prize is held. No Firebase here, so test/prize-rules.test.ts runs without the
 // emulator.
-import { ENTRIES_CLOSE, FIRST_PRIZE_MONTH, LEAGUE_TIME_ZONE, PRIZE_HOLD_DAYS } from './config'
+import {
+  BACKDATED_CUTOFF,
+  BACKDATED_PRIZE_MONTHS,
+  ENTRIES_CLOSE,
+  FIRST_PRIZE_MONTH,
+  LEAGUE_TIME_ZONE,
+  PRIZE_HOLD_DAYS,
+} from './config'
 import type { Entry } from './entries'
 import type { Month, MonthRow } from './fpl'
 
@@ -19,7 +26,7 @@ export type Ineligible =
   | 'no-prize' // before the first prize month
   | 'late-entry' // joined after entries closed (rule 1.3)
   | 'season-forfeit' // rule 1.4 or 5.1
-  | 'joined-in-month' // joined on or after the 1st of the month (rule 1.1)
+  | 'joined-in-month' // joined on or after the 1st of the month (rule 1.1), or after 30 Sep (1.5)
   | 'month-forfeit' // rule 5.2
 
 export const INELIGIBLE_LABELS: Record<Ineligible, string> = {
@@ -39,7 +46,11 @@ export function ineligibility(entry: Entry | undefined, month: string): Ineligib
   const joined = entry?.joinedOn ?? null
   if (joined !== null && joined > ENTRIES_CLOSE) return 'late-entry'
   if (entry?.seasonForfeit) return 'season-forfeit'
-  if (joined !== null && joined >= `${month}-01`) return 'joined-in-month'
+  // August and September 2026: in the league by 30 September is enough (rule 1.5).
+  const backdated = BACKDATED_PRIZE_MONTHS.includes(month)
+  if (joined !== null && (backdated ? joined > BACKDATED_CUTOFF : joined >= `${month}-01`)) {
+    return 'joined-in-month'
+  }
   if (entry?.forfeitMonths.includes(month)) return 'month-forfeit'
   return null
 }

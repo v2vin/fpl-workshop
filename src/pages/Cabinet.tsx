@@ -141,7 +141,7 @@ export default function Cabinet() {
       {wall.length === 0 ? (
         <div className="card p-4 text-sm text-stone-600">
           {leagueDate(new Date()).slice(0, 7) > FIRST_PRIZE_MONTH
-            ? `No winners yet. The ${formatMonth(FIRST_PRIZE_MONTH)} winner appears here after the draw.`
+            ? 'No winners yet. Each month’s winner appears here after its draw.'
             : `No winners yet. ${formatMonth(FIRST_PRIZE_MONTH)}, the first prize month, is still being played.`}
         </div>
       ) : (

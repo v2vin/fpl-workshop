@@ -20,7 +20,8 @@ export interface Entry {
   /**
    * "YYYY-MM-DD" in Malawi the team joined the league (rule 1.1), or null for a team that was
    * already in it when join dates started being tracked on 15 October 2026. The sync logs show
-   * all 17 of those had joined by 9 September, so null counts as joined before October.
+   * all 17 of those had joined by 9 September, so null counts as in the league on 30 September:
+   * eligible from August (rule 1.5).
    */
   joinedOn: string | null
   /** Out for the whole season: a duplicate or shared entry (rule 1.4) or an FPL sanction (5.1). */

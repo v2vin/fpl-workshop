@@ -21,7 +21,8 @@
     "sync:fpl:emulator": "node scripts/fetch-fpl.mjs --emulator",
     "sync:fpl:dry": "node scripts/fetch-fpl.mjs --dry-run",
     "verify:teams": "node scripts/verify-teams.mjs",
-    "verify:teams:emulator": "node scripts/verify-teams.mjs --emulator"
+    "verify:teams:emulator": "node scripts/verify-teams.mjs --emulator",
+    "rules:pdf": "node scripts/rules-pdf.mjs"
   },
   "dependencies": {
     "@fontsource-variable/montserrat": "^5.3.0",
