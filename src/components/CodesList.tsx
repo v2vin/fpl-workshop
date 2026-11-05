@@ -45,7 +45,7 @@ export default function CodesList({ gifts }: { gifts: Gift[] }) {
       {error && <Notice error>{error}</Notice>}
       {codes.length === 0 ? (
         <div className="card p-4 text-sm text-stone-600">
-          None yet. The first prize month is still being played.
+          None yet. Once FPL has processed a month, run its draw above.
         </div>
       ) : (
         <ul className="space-y-3">

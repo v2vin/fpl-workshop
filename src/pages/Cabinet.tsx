@@ -11,10 +11,11 @@ import TeamPicker from '../components/TeamPicker'
 import VerifyTeam from '../components/VerifyTeam'
 import { useAuth } from '../lib/auth'
 import { releaseTeam, type Claim } from '../lib/claims'
-import { WORKSHOP_NAME } from '../lib/config'
+import { FIRST_PRIZE_MONTH, WORKSHOP_NAME } from '../lib/config'
 import { formatMonth } from '../lib/format'
 import type { Entry } from '../lib/entries'
 import { setHideName, type Manager } from '../lib/managers'
+import { leagueDate } from '../lib/rules'
 import { useClaims } from '../lib/useClaims'
 import { useEntries } from '../lib/useEntries'
 import { useGifts } from '../lib/useGifts'
@@ -139,7 +140,9 @@ export default function Cabinet() {
       <h2 className="display mt-6 mb-3 text-[23px]">Wall of winners</h2>
       {wall.length === 0 ? (
         <div className="card p-4 text-sm text-stone-600">
-          No winners yet. The first month is still being played.
+          {leagueDate(new Date()).slice(0, 7) > FIRST_PRIZE_MONTH
+            ? `No winners yet. The ${formatMonth(FIRST_PRIZE_MONTH)} winner appears here after the draw.`
+            : `No winners yet. ${formatMonth(FIRST_PRIZE_MONTH)}, the first prize month, is still being played.`}
         </div>
       ) : (
         <ul className="space-y-3">
