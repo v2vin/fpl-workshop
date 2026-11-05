@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import Badge from './Badge'
+import EmailCodeButton from './EmailCodeButton'
 import Notice from './Notice'
 import type { Gift } from '../data/gifts'
 import { returnToPool, type Code } from '../lib/draw'
@@ -7,6 +8,7 @@ import { formatDate, formatMonth } from '../lib/format'
 import { holdUntil } from '../lib/rules'
 import { useClaims } from '../lib/useClaims'
 import { useCodes } from '../lib/useCodes'
+import { useContacts } from '../lib/useContacts'
 import { useEntries } from '../lib/useEntries'
 import { useManagers } from '../lib/useManagers'
 import { useNow } from '../lib/useFpl'
@@ -16,6 +18,7 @@ export default function CodesList({ gifts }: { gifts: Gift[] }) {
   const codes = useCodes()
   const managers = useManagers()
   const claims = useClaims(true)
+  const contacts = useContacts()
   const entries = useEntries()
   const now = useNow(60_000)
   const [busy, setBusy] = useState<string | null>(null)
@@ -83,6 +86,15 @@ export default function CodesList({ gifts }: { gifts: Gift[] }) {
                     Held until {formatDate(until)} ·{' '}
                     {verified ? 'team control checked' : 'team control not checked yet'}
                   </p>
+                )}
+                {!c.returnedAt && !c.redeemed && (
+                  <EmailCodeButton
+                    code={c}
+                    confirmed={verified === true}
+                    email={contacts?.get(c.winnerUid)?.email}
+                    firstName={name.split(' ')[0]}
+                    className="mt-3"
+                  />
                 )}
                 {c.returnedAt && (
                   <p className="mt-2 text-xs text-stone-600">

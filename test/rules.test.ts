@@ -239,6 +239,32 @@ describe('claims (rules 1.4 and 4.2)', () => {
   })
 })
 
+describe('contacts (winner emails)', () => {
+  const as = (uid: string, email: string, verified = true) =>
+    env.authenticatedContext(uid, { email, email_verified: verified }).firestore()
+  const mine = { email: 'winner@example.com', updatedAt: '2026-11-04T10:00:00.000Z' }
+
+  it('a manager saves only their own verified sign-in address', async () => {
+    const f = as(WINNER, 'winner@example.com')
+    await assertFails(setDoc(doc(f, 'contacts', WINNER), { ...mine, email: 'someone@example.com' }))
+    await assertFails(setDoc(doc(f, 'contacts', WINNER), { ...mine, phone: '0999' }))
+    await assertFails(setDoc(doc(f, 'contacts', OTHER), mine))
+    await assertFails(
+      setDoc(doc(as(WINNER, 'winner@example.com', false), 'contacts', WINNER), mine),
+    )
+    await assertSucceeds(setDoc(doc(f, 'contacts', WINNER), mine))
+  })
+  it('only the owner and the manager themself can read it', async () => {
+    await setDoc(doc(as(WINNER, 'winner@example.com'), 'contacts', WINNER), mine)
+    await assertSucceeds(getDoc(doc(db(WINNER), 'contacts', WINNER)))
+    await assertSucceeds(getDoc(doc(db(OWNER), 'contacts', WINNER)))
+    await assertSucceeds(getDocs(collection(db(OWNER), 'contacts')))
+    await assertFails(getDoc(doc(db(OTHER), 'contacts', WINNER)))
+    await assertFails(getDocs(collection(db(OTHER), 'contacts')))
+    await assertFails(getDoc(doc(db(), 'contacts', WINNER)))
+  })
+})
+
 describe('entries (rules 1.1, 1.4, 5.1, 5.2)', () => {
   it('anyone can read', async () => {
     await assertSucceeds(getDoc(doc(db(), 'entries', String(TEAM))))

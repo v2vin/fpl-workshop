@@ -259,6 +259,33 @@ export function winnerMessage(code: Code): string {
   return `You won ${formatMonth(code.month)} in FPL Workshop. Your code is ${code.code}. Sign in at ${SITE_URL}/draw and enter it to reveal your gift. We hold it for you until ${formatDate(holdUntil(code.issuedAt))}; before handover, show us you control your FPL team.`
 }
 
+/** The winner's code as an email, for a team already confirmed (rule 4.2), so no proof step. */
+export function winnerEmail(code: Code, firstName: string): { subject: string; body: string } {
+  const month = formatMonth(code.month)
+  return {
+    subject: `Your ${WORKSHOP_NAME} prize code for ${month}`,
+    body: [
+      `Hi ${firstName},`,
+      '',
+      `You won ${month} in ${WORKSHOP_NAME}. Your code is ${code.code}.`,
+      '',
+      `Sign in at ${SITE_URL}/draw with this Google account and enter the code to reveal your gift.`,
+      '',
+      `We hold your prize until ${formatDate(holdUntil(code.issuedAt))}. Collection or delivery is arranged and paid for by you, within Malawi.`,
+      '',
+      WORKSHOP_NAME,
+    ].join('\r\n'),
+  }
+}
+
+/** A mailto: link that opens the owner's email app with everything filled in. */
+export function mailtoHref(
+  to: string,
+  { subject, body }: { subject: string; body: string },
+): string {
+  return `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
+}
+
 export function shareText(gift: Gift, month: string): string {
   return `I won ${formatMonth(month)} in FPL Workshop: a ${gift.name.toLowerCase()}, handmade by ${WORKSHOP_NAME}. ${SITE_URL}/gifts`
 }

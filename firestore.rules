@@ -89,6 +89,19 @@ service cloud.firestore {
           && getAfter(managerPath(request.auth.uid)).data.fplEntryId == null);
     }
 
+    // contacts/{uid}: the manager's Google sign-in address, for emailing a winner their code.
+    // Written only by that uid and only with the verified address on their sign-in token; read
+    // by the owner and the manager themself. Not in managers/*, which all members can read.
+    match /contacts/{uid} {
+      allow read: if isOwner() || (signedIn() && request.auth.uid == uid);
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['email', 'updatedAt'])
+        && request.auth.token.email_verified == true
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.updatedAt is string;
+      allow delete: if false;
+    }
+
     // entries/{entryId}: one per FPL team, created by the sync. Read by anyone; the owner edits
     // only the eligibility fields (rules 1.1, 1.4, 5.1, 5.2).
     match /entries/{entryId} {

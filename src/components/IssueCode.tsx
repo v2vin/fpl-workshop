@@ -13,9 +13,11 @@ import { formatDate, formatMonth } from '../lib/format'
 import { holdUntil, isPrizeMonth, resolveMonth, type RankedRow } from '../lib/rules'
 import { useClaims } from '../lib/useClaims'
 import { useCodes } from '../lib/useCodes'
+import { useContacts } from '../lib/useContacts'
 import { useEntries } from '../lib/useEntries'
 import { useMonth } from '../lib/useFpl'
 import { useManagers } from '../lib/useManagers'
+import EmailCodeButton from './EmailCodeButton'
 import Notice from './Notice'
 import ShareButton from './ShareButton'
 import Shuffle from './Shuffle'
@@ -63,6 +65,7 @@ export default function IssueCode({ gifts }: { gifts: Gift[] }) {
   const entries = useEntries()
   const claims = useClaims(true)
   const managers = useManagers()
+  const contacts = useContacts()
   const codes = useCodes()
 
   const available = gifts.filter((g) => g.status === 'available')
@@ -237,6 +240,18 @@ export default function IssueCode({ gifts }: { gifts: Gift[] }) {
             text={winnerMessage(issued.code)}
             label="Send code on WhatsApp ↗"
             className="mt-4 w-full"
+          />
+          <EmailCodeButton
+            code={issued.code}
+            confirmed={claims?.get(issued.winner.entryId)?.verified === true}
+            email={contacts?.get(issued.code.winnerUid)?.email}
+            firstName={
+              (
+                managers?.find((m) => m.uid === issued.code.winnerUid)?.displayName ??
+                issued.winner.playerName
+              ).split(' ')[0]
+            }
+            className="mt-2"
           />
         </section>
       )}
