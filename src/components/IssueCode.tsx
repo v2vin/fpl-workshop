@@ -1,14 +1,7 @@
 import { useCallback, useState } from 'react'
 import type { Gift } from '../data/gifts'
 import { FIRST_PRIZE_MONTH } from '../lib/config'
-import {
-  DrawError,
-  issueCode,
-  pickAtRandom,
-  winnerMessage,
-  type Code,
-  type DecidedBy,
-} from '../lib/draw'
+import { DrawError, issueCode, pickAtRandom, type Code, type DecidedBy } from '../lib/draw'
 import { formatDate, formatMonth } from '../lib/format'
 import { holdUntil, isPrizeMonth, resolveMonth, type RankedRow } from '../lib/rules'
 import { useClaims } from '../lib/useClaims'
@@ -19,7 +12,6 @@ import { useMonth } from '../lib/useFpl'
 import { useManagers } from '../lib/useManagers'
 import EmailCodeButton from './EmailCodeButton'
 import Notice from './Notice'
-import ShareButton from './ShareButton'
 import Shuffle from './Shuffle'
 
 const MONTH = /^[0-9]{4}-[0-9]{2}$/
@@ -266,11 +258,6 @@ export default function IssueCode({ gifts }: { gifts: Gift[] }) {
           <p className="text-xs text-stone-600">
             Held until {formatDate(holdUntil(issued.code.issuedAt))}. Keep the code to yourself.
           </p>
-          <ShareButton
-            text={winnerMessage(issued.code)}
-            label="Send code on WhatsApp ↗"
-            className="mt-4 w-full"
-          />
           <EmailCodeButton
             code={issued.code}
             confirmed={claims?.get(issued.winner.entryId)?.verified === true}
@@ -281,7 +268,7 @@ export default function IssueCode({ gifts }: { gifts: Gift[] }) {
                 issued.winner.playerName
               ).split(' ')[0]
             }
-            className="mt-2"
+            className="mt-4"
           />
         </section>
       )}

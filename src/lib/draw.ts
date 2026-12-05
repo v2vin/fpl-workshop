@@ -255,12 +255,15 @@ export function shuffleDelay(i: number, steps: number): number {
   return 90 + Math.round(600 * t * t)
 }
 
-export function winnerMessage(code: Code): string {
-  return `You won ${formatMonth(code.month)} in FPL Workshop. Your code is ${code.code}. Sign in at ${SITE_URL}/draw and enter it to reveal your gift. We hold it for you until ${formatDate(holdUntil(code.issuedAt))}; before handover, show us you control your FPL team.`
-}
-
-/** The winner's code as an email, for a team already confirmed (rule 4.2), so no proof step. */
-export function winnerEmail(code: Code, firstName: string): { subject: string; body: string } {
+/**
+ * The winner's code as an email. Until their team is confirmed (rule 4.2) it also says how to
+ * confirm it, because the prize is only handed over once it is.
+ */
+export function winnerEmail(
+  code: Code,
+  firstName: string,
+  confirmed: boolean,
+): { subject: string; body: string } {
   const month = formatMonth(code.month)
   return {
     subject: `Your ${WORKSHOP_NAME} prize code for ${month}`,
@@ -271,6 +274,12 @@ export function winnerEmail(code: Code, firstName: string): { subject: string; b
       '',
       `Sign in at ${SITE_URL}/draw with this Google account and enter the code to reveal your gift.`,
       '',
+      ...(confirmed
+        ? []
+        : [
+            `Before we hand it over, confirm your FPL team: in the app, open Cabinet, and under Your account add the code shown there to your FPL team name. A screenshot from your logged-in FPL account works too.`,
+            '',
+          ]),
       `We hold your prize until ${formatDate(holdUntil(code.issuedAt))}. Collection or delivery is arranged and paid for by you, within Malawi.`,
       '',
       WORKSHOP_NAME,
